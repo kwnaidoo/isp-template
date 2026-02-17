@@ -9,13 +9,16 @@ AOS.init({
 // Initialize Swiper
 const heroSwiper = new Swiper('.heroSwiper', {
     loop: true,
-    speed: 1000, // Smooth transition speed (1 second)
+    speed: 800,
     autoplay: {
         delay: 5000,
         disableOnInteraction: false,
+        pauseOnMouseEnter: true,
     },
-    effect: 'slide', // Changed from 'fade' to 'slide' for smooth sliding
     slidesPerView: 1,
+    spaceBetween: 0,
+    observer: true,
+    observeParents: true,
     pagination: {
         el: '.swiper-pagination',
         clickable: true,
@@ -24,6 +27,16 @@ const heroSwiper = new Swiper('.heroSwiper', {
         nextEl: '.swiper-button-next',
         prevEl: '.swiper-button-prev',
     },
+    on: {
+        init: function() {
+            // Fix height on init
+            this.el.style.height = '100vh';
+        },
+        slideChange: function() {
+            // Ensure consistent height on slide change
+            this.el.style.height = '100vh';
+        }
+    }
 });
 
 // Mobile Menu Toggle
@@ -80,11 +93,33 @@ providerTabs.forEach(tab => {
     });
 });
 
+// Hero provider blocks — activate the correct tab then scroll to #internet
+document.querySelectorAll('a[data-goto-provider]').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+        e.preventDefault();
+        var provider = this.dataset.gotoProvider;
+
+        // Activate the matching provider tab
+        var targetTab = document.querySelector('.provider-tab[data-provider="' + provider + '"]');
+        if (targetTab) targetTab.click();
+
+        // Scroll to #internet
+        var internetSection = document.querySelector('#internet');
+        if (internetSection) {
+            var navbarHeight = 72;
+            var targetPosition = internetSection.getBoundingClientRect().top + window.pageYOffset - navbarHeight;
+            window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+        }
+    });
+});
+
 // Smooth Scroll for navigation links
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
+        const href = this.getAttribute('href');
+        if (!href || !href.startsWith('#')) return;
         e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
+        const target = document.querySelector(href);
 
         if (target) {
             const navbarHeight = 72; // Approximate navbar height
@@ -174,7 +209,9 @@ window.addEventListener('scroll', () => {
     });
 });
 
-// Parallax effect for hero background images (not the container)
+// Parallax effect for hero background images - disabled to prevent conflicts with Swiper
+// Uncomment if you want parallax effect, but it may cause height issues
+/*
 let ticking = false;
 
 window.addEventListener('scroll', () => {
@@ -193,6 +230,7 @@ window.addEventListener('scroll', () => {
         ticking = true;
     }
 });
+*/
 
 // Intersection Observer for fade-in animations
 const observerOptions = {
@@ -212,6 +250,20 @@ const observer = new IntersectionObserver((entries) => {
 // Observe elements for animation
 document.querySelectorAll('[data-aos]').forEach(el => {
     observer.observe(el);
+});
+
+// Wire "Get Started" buttons with product name and provider query params
+document.querySelectorAll('.provider-content').forEach(function(providerDiv) {
+    var provider = providerDiv.dataset.provider;
+    providerDiv.querySelectorAll('.bg-white.rounded-2xl').forEach(function(card) {
+        var speedEl = card.querySelector('h3');
+        var priceEl = card.querySelector('.text-5xl');
+        var btn     = card.querySelector('a[href="#contact"]');
+        if (speedEl && priceEl && btn) {
+            var productName = speedEl.textContent.trim() + ' - R' + priceEl.textContent.trim() + '/month';
+            btn.href = 'contact.php?productName=' + encodeURIComponent(productName) + '&provider=' + encodeURIComponent(provider);
+        }
+    });
 });
 
 console.log('Tailwind ISP Website initialized successfully!');

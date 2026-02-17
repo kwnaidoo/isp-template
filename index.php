@@ -1,3 +1,22 @@
+<?php
+$footer_sent = false;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['footer_submit'])) {
+    $name    = trim(strip_tags($_POST['footer_name']    ?? ''));
+    $phone   = trim(strip_tags($_POST['footer_phone']   ?? ''));
+    $message = trim(strip_tags($_POST['footer_message'] ?? ''));
+
+    if ($name && $phone) {
+        $to      = 'support@blacknet.co.za';
+        $subject = 'Call Back Request from ' . $name;
+        $body    = "Call back request received.\n\nName:    $name\nPhone:   $phone\n";
+        if ($message) $body .= "Message: $message\n";
+        $headers = "From: noreply@blacknet.co.za\r\nBcc: kwnaido@gmail.com\r\nX-Mailer: PHP/" . phpversion();
+        mail($to, $subject, $body, $headers);
+        $footer_sent = true;
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
@@ -5,8 +24,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BlackNet - Your Premium Internet Service Provider</title>
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="./images/favicon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon.png">
+
+    <!-- Compiled Tailwind CSS -->
+    <link rel="stylesheet" href="./tailwind.css">
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,65 +39,6 @@
 
     <!-- AOS Animation Library -->
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-
-    <!-- Tailwind Config -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: {
-                            DEFAULT: '#0066cc',
-                            dark: '#004999',
-                            light: '#3399ff',
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Poppins', 'sans-serif'],
-                    },
-                }
-            }
-        }
-    </script>
-
-    <!-- Custom Styles -->
-    <style type="text/tailwindcss">
-        @layer utilities {
-            .text-gradient {
-                @apply bg-gradient-to-r from-white to-primary-light bg-clip-text text-transparent;
-            }
-
-            .btn-primary {
-                @apply bg-gradient-to-br from-primary to-primary-dark text-white font-semibold py-3 px-8 rounded-full transition-all duration-300 hover:shadow-xl hover:-translate-y-1 inline-block;
-            }
-
-            .btn-outline {
-                @apply border-2 border-white text-white font-semibold py-3 px-8 rounded-full transition-all duration-300 hover:bg-white hover:text-primary inline-block;
-            }
-        }
-    </style>
-
-    <!-- Additional Custom Styles -->
-    <style>
-        /* Fix Swiper height to prevent content cutoff */
-        .heroSwiper {
-            height: 100vh;
-            width: 100%;
-        }
-
-        .heroSwiper .swiper-wrapper {
-            height: 100%;
-        }
-
-        .heroSwiper .swiper-slide {
-            height: 100%;
-        }
-
-        /* Smooth slide transitions */
-        .swiper-slide {
-            transition: transform 1s ease-in-out;
-        }
-    </style>
 </head>
 <body class="font-sans text-gray-800 overflow-x-hidden">
 
@@ -84,8 +48,8 @@
             <div class="flex items-center justify-between">
                 <!-- Logo -->
                 <a href="#home" class="flex items-center">
-                    <div class="bg-white rounded-full w-12 h-12 md:w-14 md:h-14 flex items-center justify-center p-1 shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105">
-                        <img src="./images/logo.png" alt="BlackNet" class="w-full h-full object-contain">
+                    <div class="bg-white rounded-full overflow-hidden w-12 h-12 md:w-14 md:h-14 hover:scale-105 transition-all duration-300">
+                        <img src="./images/logo.png" alt="BlackNet" class="w-full h-full object-contain p-1">
                     </div>
                 </a>
 
@@ -103,7 +67,7 @@
                     <li><a href="#internet" class="text-white hover:text-primary-light transition-colors font-medium">INTERNET</a></li>
                     <li><a href="https://shop.vox.co.za/blacknet/connectivity/check" target="_blank" class="text-white hover:text-primary-light transition-colors font-medium">CHECK COVERAGE</a></li>
                     <li><a href="#about" class="text-white hover:text-primary-light transition-colors font-medium">ABOUT US</a></li>
-                    <li><a href="#contact" class="text-white hover:text-primary-light transition-colors font-medium">CONTACT</a></li>
+                    <li><a href="contact.php" class="text-white hover:text-primary-light transition-colors font-medium">CONTACT</a></li>
                 </ul>
             </div>
 
@@ -114,7 +78,7 @@
                     <li><a href="#internet" class="block text-white hover:text-primary-light transition-colors font-medium py-2 border-b border-gray-700">INTERNET</a></li>
                     <li><a href="https://shop.vox.co.za/blacknet/connectivity/check" target="_blank" class="block text-white hover:text-primary-light transition-colors font-medium py-2 border-b border-gray-700">CHECK COVERAGE</a></li>
                     <li><a href="#about" class="block text-white hover:text-primary-light transition-colors font-medium py-2 border-b border-gray-700">ABOUT US</a></li>
-                    <li><a href="#contact" class="block text-white hover:text-primary-light transition-colors font-medium py-2">CONTACT</a></li>
+                    <li><a href="contact.php" class="block text-white hover:text-primary-light transition-colors font-medium py-2">CONTACT</a></li>
                 </ul>
             </div>
         </div>
@@ -126,7 +90,7 @@
             <div class="swiper-wrapper">
                 <!-- Slide 1 -->
                 <div class="swiper-slide">
-                    <div class="relative min-h-screen flex items-center">
+                    <div class="relative h-full w-full flex items-center">
                         <!-- Background Image -->
                         <div class="absolute inset-0 z-0">
                             <img src="./images/blue-router.jpg"
@@ -173,34 +137,34 @@
                                     </ul>
                                     <div class="flex flex-col sm:flex-row gap-4">
                                         <a href="#internet" class="btn-primary text-center">GET FIBRE</a>
-                                        <a href="#contact" class="btn-outline text-center">CONTACT US</a>
+                                        <a href="contact.php" class="btn-outline text-center">CONTACT US</a>
                                     </div>
                                 </div>
 
                                 <div class="lg:col-span-5" data-aos="fade-left" data-aos-delay="200">
                                     <div class="grid grid-cols-2 gap-4">
-                                        <div class="bg-black/70 backdrop-blur-md border border-white/10 rounded-2xl p-6 text-center hover:bg-primary/20 hover:border-primary transition-all duration-300 hover:scale-105" data-aos="zoom-in" data-aos-delay="300">
+                                        <a href="#internet" data-goto-provider="vumatel" class="bg-black/70 backdrop-blur-md border border-white/10 rounded-2xl p-6 text-center hover:bg-primary/20 hover:border-primary transition-all duration-300 hover:scale-105 cursor-pointer" data-aos="zoom-in" data-aos-delay="300">
                                             <h3 class="text-white font-bold text-sm mb-2">VUMATEL</h3>
                                             <p class="text-white/70 text-xs mb-1">FROM</p>
                                             <p class="text-primary text-2xl font-extrabold">R499pm</p>
-                                        </div>
-                                        <div class="bg-black/70 backdrop-blur-md border border-white/10 rounded-2xl p-6 text-center hover:bg-primary/20 hover:border-primary transition-all duration-300 hover:scale-105" data-aos="zoom-in" data-aos-delay="400">
+                                        </a>
+                                        <a href="#internet" data-goto-provider="openserve" class="bg-black/70 backdrop-blur-md border border-white/10 rounded-2xl p-6 text-center hover:bg-primary/20 hover:border-primary transition-all duration-300 hover:scale-105 cursor-pointer" data-aos="zoom-in" data-aos-delay="400">
                                             <h3 class="text-white font-bold text-sm mb-2">OPENSERVE</h3>
                                             <p class="text-white/70 text-xs mb-1">FROM</p>
                                             <p class="text-primary text-2xl font-extrabold">R659pm</p>
-                                        </div>
-                                        <div class="bg-black/70 backdrop-blur-md border border-white/10 rounded-2xl p-6 text-center hover:bg-primary/20 hover:border-primary transition-all duration-300 hover:scale-105" data-aos="zoom-in" data-aos-delay="500">
+                                        </a>
+                                        <a href="#internet" data-goto-provider="octotel" class="bg-black/70 backdrop-blur-md border border-white/10 rounded-2xl p-6 text-center hover:bg-primary/20 hover:border-primary transition-all duration-300 hover:scale-105 cursor-pointer" data-aos="zoom-in" data-aos-delay="500">
                                             <h3 class="text-white font-bold text-sm mb-2">OCTOTEL</h3>
                                             <p class="text-white/70 text-xs mb-1">FROM</p>
                                             <p class="text-primary text-2xl font-extrabold">R475pm</p>
-                                        </div>
-                                        <div class="bg-gradient-to-br from-primary to-primary-dark rounded-2xl p-6 text-center hover:scale-105 transition-all duration-300 cursor-pointer" data-aos="zoom-in" data-aos-delay="600">
-                                            <svg class="w-8 h-8 text-white mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                                        </a>
+                                        <a href="https://wa.me/27814711466?text=Hi,%20I%27m%20interested%20in%20BlackNet%20fibre%20packages" target="_blank" rel="noopener" class="bg-gradient-to-br from-primary to-primary-dark rounded-2xl p-6 text-center hover:scale-105 transition-all duration-300 cursor-pointer" data-aos="zoom-in" data-aos-delay="600">
+                                            <svg class="w-8 h-8 text-white mx-auto mb-2" fill="currentColor" viewBox="0 0 24 24">
+                                                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
                                             </svg>
                                             <p class="text-white font-bold text-xs">LET'S TALK</p>
-                                            <p class="text-white/80 text-xs mt-1">CONTACT US</p>
-                                        </div>
+                                            <p class="text-white/80 text-xs mt-1">WHATSAPP US</p>
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -210,7 +174,7 @@
 
                 <!-- Slide 2 -->
                 <div class="swiper-slide">
-                    <div class="relative min-h-screen flex items-center">
+                    <div class="relative h-full w-full flex items-center">
                         <div class="absolute inset-0 z-0">
                             <img src="./images/kid-on-tablet.jpg"
                                  alt="Family streaming"
@@ -234,7 +198,7 @@
 
                 <!-- Slide 3 -->
                 <div class="swiper-slide">
-                    <div class="relative min-h-screen flex items-center">
+                    <div class="relative h-full w-full flex items-center">
                         <div class="absolute inset-0 z-0">
                             <img src="./images/free-installation.jpg"
                                  alt="Person browsing internet"
@@ -250,7 +214,7 @@
                                 <span class="text-white text-2xl font-light"> p/m</span>
                             </div>
                             <p class="text-white/90 text-lg mb-8 max-w-3xl mx-auto">
-                                Start enjoying blazing-fast fibre internet with free professional installation. No hidden costs, no surprises—just pure connectivity from day one.
+                                Start enjoying blazing-fast fibre internet with free professional installation. No hidden costs, no surprises! Just pure connectivity from day one.
                             </p>
                             <a href="#internet" class="btn-primary">EXPLORE PACKAGES</a>
                         </div>
@@ -1451,47 +1415,48 @@
                     <img src="https://images.pexels.com/photos/8117438/pexels-photo-8117438.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Why Choose Us" class="rounded-3xl shadow-2xl">
                 </div>
                 <div data-aos="fade-left">
-                    <h2 class="text-3xl md:text-4xl font-extrabold mb-6">Why Choose Us?</h2>
-                    <p class="text-lg text-gray-600 mb-8">We're more than just an internet service provider. We're your partner in staying connected to what matters most.</p>
+    <h2 class="text-3xl md:text-4xl font-extrabold mb-6">Why Choose Us?</h2>
+    <p class="text-lg text-gray-600 mb-8">We're not just another internet provider. We're committed to keeping you effortlessly connected to what matters most, every single day.</p>
 
-                    <div class="space-y-6">
-                        <div class="flex gap-4">
-                            <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-primary to-primary-dark rounded-xl flex items-center justify-center">
-                                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <h4 class="text-xl font-bold mb-2">Lightning Fast Speeds</h4>
-                                <p class="text-gray-600">Experience internet speeds up to 1000Mbps with our cutting-edge fibre infrastructure.</p>
-                            </div>
-                        </div>
+    <div class="space-y-6">
+        <div class="flex gap-4">
+            <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-primary to-primary-dark rounded-xl flex items-center justify-center">
+                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+            </div>
+            <div>
+                <h4 class="text-xl font-bold mb-2">Consistently Strong Connectivity</h4>
+                <p class="text-gray-600">Enjoy a fibre connection built to keep you running smoothly, whether you're working, streaming, gaming or keeping in touch with loved ones.</p>
+            </div>
+        </div>
 
-                        <div class="flex gap-4">
-                            <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-primary to-primary-dark rounded-xl flex items-center justify-center">
-                                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <h4 class="text-xl font-bold mb-2">24/7 Support</h4>
-                                <p class="text-gray-600">Our dedicated support team is always available to assist you whenever you need help.</p>
-                            </div>
-                        </div>
+        <div class="flex gap-4">
+            <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-primary to-primary-dark rounded-xl flex items-center justify-center">
+                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.130-2.257a1 1 0 011.210-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                </svg>
+            </div>
+            <div>
+                <h4 class="text-xl font-bold mb-2">Responsive Local Support</h4>
+                <p class="text-gray-600">Reach a friendly support team that's ready to help when you need it, with real people who understand your connection.</p>
+            </div>
+        </div>
 
-                        <div class="flex gap-4">
-                            <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-primary to-primary-dark rounded-xl flex items-center justify-center">
-                                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <h4 class="text-xl font-bold mb-2">Award-Winning Service</h4>
-                                <p class="text-gray-600">Recognized for excellence in customer satisfaction and service delivery.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <div class="flex gap-4">
+            <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-primary to-primary-dark rounded-xl flex items-center justify-center">
+                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                </svg>
+            </div>
+            <div>
+                <h4 class="text-xl font-bold mb-2">Flexible Plans That Fit You</h4>
+                <p class="text-gray-600">Choose from options crafted to suit different lifestyles and needs; from home connectivity to heavy usage households, we've got you covered.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
             </div>
         </div>
     </section>
@@ -1502,8 +1467,9 @@
         <div class="absolute bottom-0 left-0 w-96 h-96 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2"></div>
         <div class="container mx-auto px-4 relative z-10 text-center" data-aos="zoom-in">
             <h2 class="text-3xl md:text-5xl font-extrabold text-white mb-6">Ready to Experience True Speed?</h2>
-            <p class="text-white/90 text-lg md:text-xl mb-8 max-w-2xl mx-auto">Join thousands of satisfied customers enjoying lightning-fast fibre internet.</p>
-            <a href="#contact" class="inline-block bg-white text-primary font-semibold py-4 px-10 rounded-full hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">Get Connected Today</a>
+            <p class="text-white/90 text-lg md:text-xl mb-8 max-w-2xl mx-auto"> Become part of our trusted community of satisfied customers who enjoy smooth, lightning-fast fibre internet with the service they deserve.
+            </p>
+            <a href="#internet" class="inline-block bg-white text-primary font-semibold py-4 px-10 rounded-full hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">Get Connected Today</a>
         </div>
     </section>
 
@@ -1513,17 +1479,11 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
                 <!-- Brand -->
                 <div data-aos="fade-up">
-                    <div class="bg-white rounded-full w-20 h-20 flex items-center justify-center p-1 shadow-lg mb-4">
-                        <img src="./images/logo.png" alt="BlackNet" class="w-full h-full object-contain">
+                    <div class="bg-white rounded-full overflow-hidden w-20 h-20 mb-4">
+                        <img src="./images/logo.png" alt="BlackNet" class="w-full h-full object-contain p-2">
                     </div>
-                    <p class="text-gray-400 mb-6">Your Internet Service Provider of choice. Your experience and quality service is important to us.</p>
-                    <div>
-                        <h5 class="text-primary font-bold mb-3">Operating Hours:</h5>
-                        <p class="text-sm text-gray-400">Monday-Friday: 6am to 10pm</p>
-                        <p class="text-sm text-gray-400">Saturday: 8am to 10pm</p>
-                        <p class="text-sm text-gray-400">Sunday: 8am to 10pm</p>
-                        <p class="text-sm text-gray-400">Public Holidays: 8am to 10pm</p>
-                    </div>
+                    <p class="text-gray-400 mb-6">Your Internet Service Provider of choice. Where quality meets great service! Enjoy a fibre connection built to keep you running smoothly, whether you're working, streaming, gaming or keeping in touch with loved ones.</p>
+        
                 </div>
 
                 <!-- Quick Links -->
@@ -1533,7 +1493,7 @@
                         <li><a href="#home" class="text-gray-400 hover:text-primary transition-colors">Home</a></li>
                         <li><a href="#internet" class="text-gray-400 hover:text-primary transition-colors">Internet</a></li>
                         <li><a href="#about" class="text-gray-400 hover:text-primary transition-colors">About Us</a></li>
-                        <li><a href="#contact" class="text-gray-400 hover:text-primary transition-colors">Contact</a></li>
+                        <li><a href="contact.php" class="text-gray-400 hover:text-primary transition-colors">Contact</a></li>
                     </ul>
                 </div>
 
@@ -1551,12 +1511,17 @@
                 <!-- Contact Form -->
                 <div data-aos="fade-up" data-aos-delay="300">
                     <h5 class="text-white font-bold mb-4">Need a Call Back?</h5>
-                    <form class="space-y-3">
-                        <input type="text" placeholder="Full Name" class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-primary">
-                        <input type="tel" placeholder="Contact Number" class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-primary">
-                        <textarea placeholder="Message" rows="3" class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-primary"></textarea>
+                    <?php if ($footer_sent): ?>
+                    <p class="text-green-400 font-semibold">Thank you, we'll be in touch soon.</p>
+                    <?php else: ?>
+                    <form method="POST" action="#contact" class="space-y-3">
+                        <input type="hidden" name="footer_submit" value="1">
+                        <input type="text" name="footer_name" placeholder="Full Name" required class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-primary">
+                        <input type="tel" name="footer_phone" placeholder="Contact Number" required class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-primary">
+                        <textarea name="footer_message" placeholder="Message" rows="3" class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-primary"></textarea>
                         <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-2 rounded-lg transition-colors">Request A Call Back</button>
                     </form>
+                    <?php endif; ?>
                     <div class="mt-6 space-y-2">
                         <h5 class="text-primary font-bold mb-3">Contact Details:</h5>
                         <p class="text-sm text-gray-400 flex items-center gap-2">
@@ -1580,11 +1545,11 @@
             <div class="flex flex-col md:flex-row justify-between items-center">
                 <p class="text-gray-500 text-sm mb-4 md:mb-0">&copy; 2026 All Rights Reserved by BlackNet.</p>
                 <div class="flex gap-4">
-                    <a href="https://www.facebook.com/blacknet.co.za/" target="_blank" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-blue-600 transition-colors">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                    <a href="https://www.facebook.com/blacknet.co.za/" target="_blank" class="w-10 h-10 bg-white/10 rounded-full p-1.5 hover:bg-blue-600 transition-colors block">
+                        <svg class="w-full h-full" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
                     </a>
-                    <a href="https://wa.me/27814711466?text=Hi,%20I%27m%20interested%20in%20BlackNet%20fibre%20packages" target="_blank" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-green-500 transition-colors">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                    <a href="https://wa.me/27814711466?text=Hi,%20I%27m%20interested%20in%20BlackNet%20fibre%20packages" target="_blank" class="w-10 h-10 bg-white/10 rounded-full p-1.5 hover:bg-green-500 transition-colors block">
+                        <svg class="w-full h-full" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
                     </a>
                 </div>
             </div>

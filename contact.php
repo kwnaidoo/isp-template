@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/config.php';
+
 // Handle form submission
 $sent = false;
 $errors = [];
@@ -23,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($errors)) {
-        $to      = 'support@blacknet.co.za';
+        $to      = $MAIL_CONFIG['to_email'];
         $subject = 'New Fibre Enquiry' . ($productName ? ': ' . $productName : '');
 
         $body  = "New enquiry received from the BlackNet website.\n\n";
@@ -34,13 +36,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($provider)    $body .= "Network: $provider\n";
         if ($message)     $body .= "\nMessage:\n$message\n";
 
-        $headers  = "From: noreply@blacknet.co.za\r\n";
-        $headers .= "Reply-To: $email\r\n";
-        $headers .= "Bcc: kwnaido@gmail.com\r\n";
-        $headers .= "X-Mailer: PHP/" . phpversion();
-
-        mail($to, $subject, $body, $headers);
-        $sent = true;
+        try {
+            $mailError = '';
+            $sent = sendWebsiteEmail($to, $subject, $body, $email, $mailError);
+            if (!$sent) {
+                $errors[] = 'Unable to send right now. Please WhatsApp us at 081 471 1466.' . ($mailError !== '' ? ' (' . $mailError . ')' : '');
+            }
+        } catch (Throwable $e) {
+            $errors[] = 'Unable to send right now. Please WhatsApp us at 081 471 1466.';
+        }
     }
 }
 
@@ -94,7 +98,7 @@ $preMessage  = htmlspecialchars($_POST['message'] ?? '');
                 <ul class="hidden lg:flex items-center space-x-6">
                     <li><a href="index.php#home"     class="text-white hover:text-primary-light transition-colors font-medium">HOME</a></li>
                     <li><a href="index.php#internet" class="text-white hover:text-primary-light transition-colors font-medium">INTERNET</a></li>
-                    <li><a href="https://shop.vox.co.za/blacknet/connectivity/check" target="_blank" class="text-white hover:text-primary-light transition-colors font-medium">CHECK COVERAGE</a></li>
+                    <li><a href="https://wa.me/27814711466?text=Hi,%20I%27m%20interested%20in%20BlackNet%20fibre%20packages" target="_blank" class="text-white hover:text-primary-light transition-colors font-medium">CHECK COVERAGE</a></li>
                     <li><a href="index.php#about"    class="text-white hover:text-primary-light transition-colors font-medium">ABOUT US</a></li>
                     <li><a href="index.php#contact"  class="text-white hover:text-primary-light transition-colors font-medium">CONTACT</a></li>
                 </ul>
@@ -105,7 +109,7 @@ $preMessage  = htmlspecialchars($_POST['message'] ?? '');
                 <ul class="flex flex-col space-y-3">
                     <li><a href="index.php#home"     class="block text-white hover:text-primary-light transition-colors font-medium py-2 border-b border-gray-700">HOME</a></li>
                     <li><a href="index.php#internet" class="block text-white hover:text-primary-light transition-colors font-medium py-2 border-b border-gray-700">INTERNET</a></li>
-                    <li><a href="https://shop.vox.co.za/blacknet/connectivity/check" target="_blank" class="block text-white hover:text-primary-light transition-colors font-medium py-2 border-b border-gray-700">CHECK COVERAGE</a></li>
+                    <li><a href="https://wa.me/27814711466?text=Hi,%20I%27m%20interested%20in%20BlackNet%20fibre%20packages" target="_blank" class="block text-white hover:text-primary-light transition-colors font-medium py-2 border-b border-gray-700">CHECK COVERAGE</a></li>
                     <li><a href="index.php#about"    class="block text-white hover:text-primary-light transition-colors font-medium py-2 border-b border-gray-700">ABOUT US</a></li>
                     <li><a href="index.php#contact"  class="block text-white hover:text-primary-light transition-colors font-medium py-2">CONTACT</a></li>
                 </ul>

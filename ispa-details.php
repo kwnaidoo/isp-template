@@ -46,7 +46,9 @@
             <div class="flex items-center justify-between">
                 <!-- Logo -->
                 <a href="index.php" class="flex items-center">
-                    <img src="https://tech5.co.za/images/logo.png" alt="Tech5 Logo" class="h-10 md:h-12" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 50%22%3E%3Ctext x=%2210%22 y=%2235%22 font-family=%22Arial, sans-serif%22 font-size=%2230%22 font-weight=%22bold%22 fill=%22%230066cc%22%3ETech5%3C/text%3E%3C/svg%3E';">
+                    <div class="bg-white rounded-full overflow-hidden w-12 h-12 md:w-14 md:h-14">
+                        <img src="./images/logo.png" alt="BlackNet" class="w-full h-full object-contain p-1">
+                    </div>
                 </a>
 
                 <!-- Back to Home -->
@@ -99,8 +101,8 @@
                     </p>
                     <div class="bg-gray-50 p-6 rounded-lg mb-4">
                         <p class="text-gray-700 mb-2"><strong>BlackNet (Pty) Ltd - Complaints Department</strong></p>
-                        <p class="text-gray-700 mb-2">Phone: 0861 482 582</p>
-                        <p class="text-gray-700 mb-2">Email: sales@tech5.co.za</p>
+                        <p class="text-gray-700 mb-2">Phone: 087 808 3482</p>
+                        <p class="text-gray-700 mb-2">Email: support@blacknet.co.za</p>
                         <p class="text-gray-700">Operating Hours: Monday-Friday 6am-10pm, Saturday-Sunday 8am-10pm</p>
                     </div>
                 </section>
@@ -138,8 +140,8 @@
                     </p>
                     <div class="bg-gray-50 p-6 rounded-lg mb-4">
                         <p class="text-gray-700 mb-2"><strong>BlackNet (Pty) Ltd - Legal Department</strong></p>
-                        <p class="text-gray-700 mb-2">Email: sales@tech5.co.za (Attention: Legal/Takedown Notices)</p>
-                        <p class="text-gray-700">Phone: 0861 482 582</p>
+                        <p class="text-gray-700 mb-2">Email: support@blacknet.co.za (Attention: Legal/Takedown Notices)</p>
+                        <p class="text-gray-700">Phone: 087 808 3482</p>
                     </div>
 
                     <h3 class="text-xl font-semibold text-gray-800 mb-3">Processing Timeframes</h3>
@@ -157,9 +159,9 @@
                         We encourage you to first contact our customer support team to resolve any issues or concerns:
                     </p>
                     <ul class="list-disc pl-6 text-gray-700 space-y-2 mb-4">
-                        <li>Phone: 0861 482 582</li>
-                        <li>Email: sales@tech5.co.za</li>
-                        <li>Online: Via our contact form on tech5.co.za</li>
+                        <li>Phone: 087 808 3482</li>
+                        <li>Email: support@blacknet.co.za</li>
+                        <li>Online: Via our contact form on blacknet.co.za</li>
                     </ul>
 
                     <h3 class="text-xl font-semibold text-gray-800 mb-3">Step 2: Escalate to Management</h3>
@@ -194,7 +196,7 @@
                         <li>Your physical or electronic signature</li>
                     </ul>
                     <p class="text-gray-700 mb-4">
-                        Submit copyright infringement notices to: sales@tech5.co.za (Attention: Copyright Agent)
+                        Submit copyright infringement notices to: support@blacknet.co.za (Attention: Copyright Agent)
                     </p>
                 </section>
 
@@ -206,8 +208,8 @@
                     </p>
                     <div class="bg-gray-50 p-6 rounded-lg mb-4">
                         <p class="text-gray-700 mb-2"><strong>Abuse Contact</strong></p>
-                        <p class="text-gray-700 mb-2">Email: sales@tech5.co.za (Attention: Abuse)</p>
-                        <p class="text-gray-700">Phone: 0861 482 582</p>
+                        <p class="text-gray-700 mb-2">Email: support@blacknet.co.za (Attention: Abuse)</p>
+                        <p class="text-gray-700">Phone: 087 808 3482</p>
                     </div>
                     <p class="text-gray-700 mb-4">
                         Please include the following information in your report:
@@ -254,8 +256,8 @@
                     </p>
                     <div class="bg-gray-50 p-6 rounded-lg">
                         <p class="text-gray-700 mb-2"><strong>BlackNet (Pty) Ltd</strong></p>
-                        <p class="text-gray-700 mb-2">Phone: 0861 482 582</p>
-                        <p class="text-gray-700 mb-2">Email: sales@tech5.co.za</p>
+                        <p class="text-gray-700 mb-2">Phone: 087 808 3482</p>
+                        <p class="text-gray-700 mb-2">Email: support@blacknet.co.za</p>
                         <p class="text-gray-700">Operating Hours: Monday-Friday 6am-10pm, Saturday-Sunday 8am-10pm</p>
                     </div>
                 </section>

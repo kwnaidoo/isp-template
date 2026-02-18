@@ -1,19 +1,36 @@
 <?php
+require_once __DIR__ . '/config.php';
+
 $footer_sent = false;
+$footer_error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['footer_submit'])) {
     $name    = trim(strip_tags($_POST['footer_name']    ?? ''));
     $phone   = trim(strip_tags($_POST['footer_phone']   ?? ''));
     $message = trim(strip_tags($_POST['footer_message'] ?? ''));
 
-    if ($name && $phone) {
-        $to      = 'support@blacknet.co.za';
+    if ($name === '' || $phone === '') {
+        $footer_error = 'Please complete your name and contact number.';
+    } else {
+        $to      = $MAIL_CONFIG['to_email'];
         $subject = 'Call Back Request from ' . $name;
         $body    = "Call back request received.\n\nName:    $name\nPhone:   $phone\n";
-        if ($message) $body .= "Message: $message\n";
-        $headers = "From: noreply@blacknet.co.za\r\nBcc: kwnaido@gmail.com\r\nX-Mailer: PHP/" . phpversion();
-        mail($to, $subject, $body, $headers);
-        $footer_sent = true;
+        if ($message !== '') {
+            $body .= "Message: $message\n";
+        }
+
+        try {
+            $mailError = '';
+            $footer_sent = sendWebsiteEmail($to, $subject, $body, '', $mailError);
+            if (!$footer_sent) {
+                $footer_error = 'Unable to send right now. Please WhatsApp us at 081 471 1466.';
+                if ($mailError !== '') {
+                    $footer_error .= ' (' . $mailError . ')';
+                }
+            }
+        } catch (Throwable $e) {
+            $footer_error = 'Unable to send right now. Please WhatsApp us at 081 471 1466.';
+        }
     }
 }
 ?>
@@ -43,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['footer_submit'])) {
 <body class="font-sans text-gray-800 overflow-x-hidden">
 
     <!-- Navigation -->
-    <nav class="fixed top-0 left-0 right-0 z-50 bg-black/95 backdrop-blur-md shadow-lg">
+    <nav id="mainNav" class="fixed top-0 left-0 right-0 z-50 bg-black/95 backdrop-blur-md shadow-lg" style="transform: translate3d(0,0,0); -webkit-transform: translate3d(0,0,0);">
         <div class="container mx-auto px-4 py-3">
             <div class="flex items-center justify-between">
                 <!-- Logo -->
@@ -65,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['footer_submit'])) {
                 <ul class="hidden lg:flex items-center space-x-6">
                     <li><a href="#home" class="text-white hover:text-primary-light transition-colors font-medium">HOME</a></li>
                     <li><a href="#internet" class="text-white hover:text-primary-light transition-colors font-medium">INTERNET</a></li>
-                    <li><a href="https://shop.vox.co.za/blacknet/connectivity/check" target="_blank" class="text-white hover:text-primary-light transition-colors font-medium">CHECK COVERAGE</a></li>
+                    <li><a href="https://wa.me/27814711466?text=Hi,%20I%27m%20interested%20in%20BlackNet%20fibre%20packages" target="_blank" class="text-white hover:text-primary-light transition-colors font-medium">CHECK COVERAGE</a></li>
                     <li><a href="#about" class="text-white hover:text-primary-light transition-colors font-medium">ABOUT US</a></li>
                     <li><a href="contact.php" class="text-white hover:text-primary-light transition-colors font-medium">CONTACT</a></li>
                 </ul>
@@ -76,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['footer_submit'])) {
                 <ul class="flex flex-col space-y-3">
                     <li><a href="#home" class="block text-white hover:text-primary-light transition-colors font-medium py-2 border-b border-gray-700">HOME</a></li>
                     <li><a href="#internet" class="block text-white hover:text-primary-light transition-colors font-medium py-2 border-b border-gray-700">INTERNET</a></li>
-                    <li><a href="https://shop.vox.co.za/blacknet/connectivity/check" target="_blank" class="block text-white hover:text-primary-light transition-colors font-medium py-2 border-b border-gray-700">CHECK COVERAGE</a></li>
+                    <li><a href="https://wa.me/27814711466?text=Hi,%20I%27m%20interested%20in%20BlackNet%20fibre%20packages" target="_blank" class="block text-white hover:text-primary-light transition-colors font-medium py-2 border-b border-gray-700">CHECK COVERAGE</a></li>
                     <li><a href="#about" class="block text-white hover:text-primary-light transition-colors font-medium py-2 border-b border-gray-700">ABOUT US</a></li>
                     <li><a href="contact.php" class="block text-white hover:text-primary-light transition-colors font-medium py-2">CONTACT</a></li>
                 </ul>
@@ -90,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['footer_submit'])) {
             <div class="swiper-wrapper">
                 <!-- Slide 1 -->
                 <div class="swiper-slide">
-                    <div class="relative h-full w-full flex items-center">
+                    <div class="relative h-full w-full flex items-start lg:items-center pt-24 md:pt-28 lg:pt-0 pb-10">
                         <!-- Background Image -->
                         <div class="absolute inset-0 z-0">
                             <img src="./images/blue-router.jpg"
@@ -100,73 +117,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['footer_submit'])) {
                         </div>
 
                         <!-- Content -->
-                        <div class="container mx-auto px-4 relative z-10">
-                            <div class="grid lg:grid-cols-12 gap-8 items-center">
-                                <div class="lg:col-span-7" data-aos="fade-right">
-                                    <p class="text-primary-light text-xs md:text-sm font-semibold tracking-widest mb-3">FAST INTERNET. PURE NAVIGATION.</p>
-                                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white mb-4 leading-tight">
-                                        FIBRE TO THE HOME
-                                    </h1>
-                                    <div class="mb-6">
-                                        <span class="text-white text-2xl md:text-3xl font-light">From </span>
-                                        <span class="text-primary text-4xl md:text-5xl font-extrabold">R299</span>
-                                        <span class="text-white text-2xl md:text-3xl font-light"> p/m</span>
-                                    </div>
-                                    <p class="text-white/90 text-base md:text-lg mb-6 leading-relaxed max-w-2xl">
-                                        Blazingly fast, ultra-reliable fibre solutions designed to keep you connected with high-definition streaming, seamless browsing, and crystal-clear VoIP calls.
-                                    </p>
-                                    <ul class="space-y-3 mb-8">
-                                        <li class="flex items-center text-white">
-                                            <svg class="w-5 h-5 text-primary mr-3" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                            </svg>
-                                            Fast and efficient streaming
-                                        </li>
-                                        <li class="flex items-center text-white">
-                                            <svg class="w-5 h-5 text-primary mr-3" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                            </svg>
-                                            Available line speeds up to 1000Mbps
-                                        </li>
-                                        <li class="flex items-center text-white">
-                                            <svg class="w-5 h-5 text-primary mr-3" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                            </svg>
-                                            HD telephone calls via fibre line
-                                        </li>
-                                    </ul>
-                                    <div class="flex flex-col sm:flex-row gap-4">
-                                        <a href="#internet" class="btn-primary text-center">GET FIBRE</a>
-                                        <a href="contact.php" class="btn-outline text-center">CONTACT US</a>
-                                    </div>
-                                </div>
-
-                                <div class="lg:col-span-5" data-aos="fade-left" data-aos-delay="200">
-                                    <div class="grid grid-cols-2 gap-4">
-                                        <a href="#internet" data-goto-provider="vumatel" class="bg-black/70 backdrop-blur-md border border-white/10 rounded-2xl p-6 text-center hover:bg-primary/20 hover:border-primary transition-all duration-300 hover:scale-105 cursor-pointer" data-aos="zoom-in" data-aos-delay="300">
-                                            <h3 class="text-white font-bold text-sm mb-2">VUMATEL</h3>
-                                            <p class="text-white/70 text-xs mb-1">FROM</p>
-                                            <p class="text-primary text-2xl font-extrabold">R499pm</p>
-                                        </a>
-                                        <a href="#internet" data-goto-provider="openserve" class="bg-black/70 backdrop-blur-md border border-white/10 rounded-2xl p-6 text-center hover:bg-primary/20 hover:border-primary transition-all duration-300 hover:scale-105 cursor-pointer" data-aos="zoom-in" data-aos-delay="400">
-                                            <h3 class="text-white font-bold text-sm mb-2">OPENSERVE</h3>
-                                            <p class="text-white/70 text-xs mb-1">FROM</p>
-                                            <p class="text-primary text-2xl font-extrabold">R659pm</p>
-                                        </a>
-                                        <a href="#internet" data-goto-provider="octotel" class="bg-black/70 backdrop-blur-md border border-white/10 rounded-2xl p-6 text-center hover:bg-primary/20 hover:border-primary transition-all duration-300 hover:scale-105 cursor-pointer" data-aos="zoom-in" data-aos-delay="500">
-                                            <h3 class="text-white font-bold text-sm mb-2">OCTOTEL</h3>
-                                            <p class="text-white/70 text-xs mb-1">FROM</p>
-                                            <p class="text-primary text-2xl font-extrabold">R475pm</p>
-                                        </a>
-                                        <a href="https://wa.me/27814711466?text=Hi,%20I%27m%20interested%20in%20BlackNet%20fibre%20packages" target="_blank" rel="noopener" class="bg-gradient-to-br from-primary to-primary-dark rounded-2xl p-6 text-center hover:scale-105 transition-all duration-300 cursor-pointer" data-aos="zoom-in" data-aos-delay="600">
-                                            <svg class="w-8 h-8 text-white mx-auto mb-2" fill="currentColor" viewBox="0 0 24 24">
-                                                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
-                                            </svg>
-                                            <p class="text-white font-bold text-xs">LET'S TALK</p>
-                                            <p class="text-white/80 text-xs mt-1">WHATSAPP US</p>
-                                        </a>
-                                    </div>
-                                </div>
+                        <div class="container mx-auto px-4 relative z-10 text-center" data-aos="fade-up">
+                            <p class="text-primary-light text-sm font-semibold tracking-widest mb-4">FAST INTERNET. PURE NAVIGATION.</p>
+                            <h1 class="text-4xl md:text-6xl font-extrabold text-white mb-6">FIBRE TO THE HOME</h1>
+                            <div class="mb-8">
+                                <span class="text-white text-2xl font-light">From </span>
+                                <span class="text-primary text-5xl font-extrabold">R299</span>
+                                <span class="text-white text-2xl font-light"> p/m</span>
+                            </div>
+                            <p class="text-white/90 text-lg mb-8 max-w-3xl mx-auto">
+                                Blazingly fast, ultra-reliable fibre solutions designed to keep you connected with high-definition streaming, seamless browsing, and crystal-clear VoIP calls.
+                            </p>
+                            <div class="flex flex-col sm:flex-row gap-4 items-center justify-center">
+                                <a href="#internet" class="btn-primary text-center">GET FIBRE</a>
+                                <a href="contact.php" class="btn-outline text-center">CONTACT US</a>
                             </div>
                         </div>
                     </div>
@@ -174,7 +138,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['footer_submit'])) {
 
                 <!-- Slide 2 -->
                 <div class="swiper-slide">
-                    <div class="relative h-full w-full flex items-center">
+                    <div class="relative h-full w-full flex items-start lg:items-center pt-24 md:pt-28 lg:pt-0 pb-10">
                         <div class="absolute inset-0 z-0">
                             <img src="./images/kid-on-tablet.jpg"
                                  alt="Family streaming"
@@ -198,7 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['footer_submit'])) {
 
                 <!-- Slide 3 -->
                 <div class="swiper-slide">
-                    <div class="relative h-full w-full flex items-center">
+                    <div class="relative h-full w-full flex items-start lg:items-center pt-24 md:pt-28 lg:pt-0 pb-10">
                         <div class="absolute inset-0 z-0">
                             <img src="./images/free-installation.jpg"
                                  alt="Person browsing internet"
@@ -1514,6 +1478,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['footer_submit'])) {
                     <?php if ($footer_sent): ?>
                     <p class="text-green-400 font-semibold">Thank you, we'll be in touch soon.</p>
                     <?php else: ?>
+                    <?php if ($footer_error !== ''): ?>
+                    <p class="text-red-400 font-semibold"><?= htmlspecialchars($footer_error, ENT_QUOTES, 'UTF-8') ?></p>
+                    <?php endif; ?>
                     <form method="POST" action="#contact" class="space-y-3">
                         <input type="hidden" name="footer_submit" value="1">
                         <input type="text" name="footer_name" placeholder="Full Name" required class="w-full px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-primary">
@@ -1543,7 +1510,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['footer_submit'])) {
             <hr class="border-gray-800 my-8">
 
             <div class="flex flex-col md:flex-row justify-between items-center">
-                <p class="text-gray-500 text-sm mb-4 md:mb-0">&copy; 2026 All Rights Reserved by BlackNet.</p>
+                <p class="text-gray-500 text-sm mb-4 md:mb-0">&copy; 2026 All Rights Reserved by BlackNet. Built by <a href="https://www.kevincoder.co.za" target="_blank" rel="noopener" class="text-primary-light hover:underline">KevinCoder</a>.</p>
                 <div class="flex gap-4">
                     <a href="https://www.facebook.com/blacknet.co.za/" target="_blank" class="w-10 h-10 bg-white/10 rounded-full p-1.5 hover:bg-blue-600 transition-colors block">
                         <svg class="w-full h-full" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
